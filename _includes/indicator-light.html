@@ -1,0 +1,134 @@
+{% assign positions = 8 %}
+{% assign last_position = positions | minus: 1 %}
+{% assign step_angle = 360.0 | divided_by: positions %}
+{% assign dial_a = 1 %}
+{% case include.method %}
+{% when "setup" %}
+  {% assign roles = "match,ahead" | split: "," %}
+  {% assign task = "The light is green when the dials match and red when B is one step ahead of A." %}
+{% when "lejepa" %}
+  {% assign offset = 1 %}
+  {% assign roles = "first,second" | split: "," %}
+  {% assign task = "The dial readings in both views match the shared target, so the view-matching loss is zero." %}
+{% when "rule" %}
+  {% assign offset = 1 %}
+  {% assign roles = "crop" | split: "," %}
+  {% assign task = "Compare an encoder that ignores the light with one that uses the rule to infer how the dials are related." %}
+{% endcase %}
+<figure id="{{ include.method }}-panel" class="dial-task" aria-label="{{ task }}">
+  {% for role in roles %}
+    {% if include.method == "setup" %}{% assign offset = forloop.index0 %}{% endif %}
+    {% assign dial_b = dial_a | plus: offset | modulo: positions %}
+    {% if dial_b == dial_a %}
+      {% assign colour = "green" %}
+      {% assign lamp = "#51ee71" %}
+    {% else %}
+      {% assign colour = "red" %}
+      {% assign lamp = "#ff544b" %}
+    {% endif %}
+    {% assign view = include.method | append: "-" | append: role %}
+    {% if role == "crop" %}
+      {% assign panel_width = 302 %}
+      {% assign last_dial = 0 %}
+      {% capture detail %}Dial A reads {{ dial_a }} and the light is {{ colour }}. B is cropped out.{% endcapture %}
+    {% else %}
+      {% assign panel_width = 520 %}
+      {% assign last_dial = 1 %}
+      {% capture detail %}{% if role == "second" %}The panel is flipped horizontally and its colours have changed. {% endif %}A reads {{ dial_a }} and B reads {{ dial_b }}. The light is {{ colour }}.{% endcapture %}
+    {% endif %}
+    {% case view %}
+      {% when "setup-match", "setup-ahead" %}
+        {% if offset == 0 %}
+          {% assign heading = "B matches A" %}
+        {% else %}
+          {% assign heading = "B is one step ahead" %}
+        {% endif %}
+      {% when "lejepa-first", "lejepa-second" %}
+        {% capture heading %}Pass {{ forloop.index }}{% endcapture %}
+        {% capture readings %}(A = {{ dial_a }}, B = {{ dial_b }}){% endcapture %}
+      {% when "rule-crop" %}
+        {% capture heading %}A = {{ dial_a }}, {{ colour }} light{% endcapture %}
+    {% endcase %}
+    <div class="dial-view">
+      <strong>{{ heading }}</strong>
+      <svg viewBox="0 0 {{ panel_width }} 302" role="img" aria-labelledby="{{ view }}-title">
+        <title id="{{ view }}-title">{{ detail }}</title>
+        <defs>
+          <g id="{{ view }}-face">
+            <circle r="116" fill="#81929a" stroke="#132b3b" stroke-width="3"/>
+            <circle r="109" fill="#f4f1e6"/>
+            <g font-size="32" font-weight="600" text-anchor="middle" fill="#314c5d">
+              {% for tick in (0..last_position) %}
+                {% assign angle = tick | times: step_angle %}
+                <text transform="rotate({{ angle }}) translate(0 -88) rotate(-{{ angle }})" y="11">{{ tick }}</text>
+              {% endfor %}
+            </g>
+          </g>
+        </defs>
+        <g class="dial-image"{% if view == "lejepa-second" %} transform="translate(520 0) scale(-1 1)"{% endif %}>
+          <rect x="2" y="2" width="516" height="298" rx="19" fill="#2b4052" stroke="#778e9b" stroke-width="4"/>
+          {% for dial in (0..last_dial) %}
+            {% if dial == 0 %}
+              {% assign position = dial_a %}
+            {% else %}
+              {% assign position = dial_b %}
+            {% endif %}
+            <g transform="translate({{ dial | times: 252 | plus: 134 }} 131)">
+              <use href="#{{ view }}-face"/>
+              <path class="dial-needle" transform="rotate({{ position | times: step_angle }})" d="M-6 6V-47H-16L0 -74L16 -47H6V6Z" fill="#174761"/>
+              <circle r="12" fill="#174761"/>
+              <circle r="5" fill="#b2c3cc"/>
+              <text y="153" text-anchor="middle" font-size="32" font-weight="bold" fill="#f4f7f9">{% if dial == 0 %}A{% else %}B{% endif %}</text>
+            </g>
+          {% endfor %}
+          <circle cx="260" cy="265" r="25" fill="#152b3a" stroke="#8ba0ae" stroke-width="2"/>
+          <circle class="dial-lamp" cx="260" cy="265" r="18" fill="{{ lamp }}"/>
+        </g>
+      </svg>
+      {% if include.method == "setup" %}
+        <div>A = {{ dial_a }}, B = {{ dial_b }} · <strong>{{ colour | capitalize }}</strong></div>
+      {% elsif include.method == "lejepa" %}
+        {% if role == "first" %}
+          <div>B points right <span aria-hidden="true">→</span></div>
+        {% else %}
+          <div><span aria-hidden="true">←</span> B points left</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% if include.method == "lejepa" %}
+    <div class="dial-learning">The encoder learns to read each dial</div>
+    {% for role in roles %}
+      <div class="dial-representation">
+        <span>Dial readings only</span>
+        <strong>{{ readings }}</strong>
+      </div>
+    {% endfor %}
+    <div class="dial-merge" aria-hidden="true"></div>
+    <div class="dial-target">
+      <span>Shared target (average of both outputs)</span>
+      <strong>{{ readings }}</strong>
+    </div>
+    {% for role in roles %}
+      <div class="dial-match">
+        <span><span aria-hidden="true">✓</span> Pass {{ forloop.index }} matches</span>
+        <strong>Matching loss = 0</strong>
+      </div>
+    {% endfor %}
+  {% elsif include.method == "rule" %}
+    <div class="dial-split" aria-hidden="true"></div>
+    <div class="dial-branch">
+      <strong>Ignores the light</strong>
+      <div class="dial-representation"><strong>A = {{ dial_a }}</strong></div>
+      <div class="dial-output"><strong>B = {{ dial_a }} or {{ dial_a | plus: 1 | modulo: positions }}</strong>50% at best</div>
+    </div>
+    <div class="dial-branch">
+      <strong>Uses the rule</strong>
+      <div class="dial-representation">
+        <strong>A = {{ dial_a }}</strong>
+        {% if dial_a == dial_b %}B matches A{% else %}B is one step ahead{% endif %}
+      </div>
+      <div class="dial-output"><strong>B = {{ dial_b }}</strong>100% correct</div>
+    </div>
+  {% endif %}
+</figure>

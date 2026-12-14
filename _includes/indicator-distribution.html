@@ -1,0 +1,63 @@
+{% comment %}
+  All three plots use exactly the same coordinates, eight on each side.
+  The lookup assigns the pair at each index directly. The rule groups by offset.
+  The colours annotate the panel lights. SIGReg gets only the coordinates.
+{% endcomment %}
+{% assign points = "118,24 55,51 108,74 24,114 78,117 127,111 77,165 128,197 204,27 245,75 165,57 196,99 275,125 168,144 228,155 191,201" | split: " " %}
+{% assign lookup = "5,5 1,2 7,7 3,4 0,1 2,2 6,6 4,5 7,0 3,3 5,6 0,0 2,3 6,7 1,1 4,4" | split: " " %}
+{% assign plots = "lookup,rule,sigreg" | split: "," %}
+{% assign positions = points.size | divided_by: 2 %}
+<figure id="sigreg-panel" class="dial-task dial-distribution" aria-label="The encoders use the same dots. Only one groups panels by what the light means.">
+  <div class="dial-key">Each dot is the output for one panel. Its colour shows the panel's light.</div>
+  {% for plot in plots %}
+    {% case plot %}
+      {% when "lookup" %}
+        {% assign label = "An encoder that uses only the two dial readings places red and green panels throughout the plot." %}
+      {% when "rule" %}
+        {% assign label = "An encoder that uses the rule puts matching dials on the left and panels where B is one step ahead on the right." %}
+      {% when "sigreg" %}
+        {% assign label = "SIGReg gets the same dot positions equally often from both encoders." %}
+    {% endcase %}
+    {% capture scatter %}
+      <svg class="dial-points" data-plot="{{ plot }}" viewBox="0 0 300 224" role="img" aria-label="{{ label }}">
+        {% for point in points %}
+          {% assign xy = point | split: "," %}
+          {% assign index = forloop.index0 %}
+          {% if plot == "lookup" %}
+            {% assign pair = lookup[index] | split: "," %}
+            {% assign a = pair[0] | plus: 0 %}
+            {% assign b = pair[1] | plus: 0 %}
+          {% elsif plot == "rule" %}
+            {% assign a = index | modulo: positions %}
+            {% assign step = index | divided_by: positions %}
+            {% assign b = a | plus: step | modulo: positions %}
+          {% endif %}
+          <circle cx="{{ xy[0] }}" cy="{{ xy[1] }}" r="11.5"
+            {% if plot == "sigreg" %}fill="currentColor"{% else %}data-a="{{ a }}" data-b="{{ b }}" class="{% if a == b %}dial-green{% else %}dial-red{% endif %}"{% endif %}/>
+        {% endfor %}
+      </svg>
+    {% endcapture %}
+    {% case plot %}
+      {% when "lookup" %}
+        <div>
+          <strong>Ignores the light</strong>
+          {{ scatter }}
+          <div>The colours mix.</div>
+        </div>
+      {% when "rule" %}
+        <div>
+          <strong>Uses the rule</strong>
+          {{ scatter }}
+          <div>The colours separate.</div>
+        </div>
+      {% when "sigreg" %}
+        <div class="dial-merge" aria-hidden="true"></div>
+        <div class="dial-result">
+          {{ scatter }}
+          <div><strong>Same average SIGReg penalty</strong>
+            <span>SIGReg sees only the dot positions.</span>
+          </div>
+        </div>
+    {% endcase %}
+  {% endfor %}
+</figure>
