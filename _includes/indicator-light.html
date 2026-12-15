@@ -13,7 +13,7 @@
 {% when "rule" %}
   {% assign offset = 1 %}
   {% assign roles = "crop" | split: "," %}
-  {% assign task = "Each frozen encoder sees the same crop. A new probe predicts B from each encoder's output. Accuracy is measured across test panels." %}
+  {% assign task = "Each frozen encoder sees the same crop. Probe 1 has two equally likely answers for B. Probe 2 can infer B from the dial relationship." %}
 {% endcase %}
 <figure id="{{ include.method }}-panel" class="dial-task" aria-label="{{ task }}">
   {% for role in roles %}
@@ -140,8 +140,5 @@
         with certainty
       </div>
     </div>
-    <div class="dial-accuracy">Best probe accuracy across all test panels</div>
-    <strong>50%</strong>
-    <strong>100%</strong>
   {% endif %}
 </figure>
