@@ -63,7 +63,6 @@ html[data-theme="dark"] :is(.dial-task, .dial-hierarchy) {
 #rule-panel .dial-view svg {
   width: min(42%, 9em);
   overflow: hidden;
-  margin-bottom: 0;
 }
 .dial-split {
   grid-column: 1 / -1;
@@ -100,6 +99,17 @@ html[data-theme="dark"] :is(.dial-task, .dial-hierarchy) {
   color: var(--target-ink);
 }
 .dial-output strong { display: block; }
+.dial-accuracy {
+  grid-column: 1 / -1;
+  border-top: 1px solid;
+  margin-top: .4em;
+  padding-top: .6em;
+  text-wrap: balance;
+}
+.dial-accuracy ~ strong {
+  font-size: 1.2em;
+  color: var(--target-ink);
+}
 
 /* The light signals the same relation the model can infer from the needles. */
 .page__content .dial-hierarchy {

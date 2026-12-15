@@ -49,13 +49,11 @@ Both views give the same readings. **The view-matching loss and its gradient are
 
 Both readings together tell us the light's colour. Can the model use the light to recover a missing reading?
 
-Compare two encoders. The first ignores the light. The second uses it to tell whether B is one step ahead.
+Encoder 1 ignores the light. Encoder 2 uses it to tell whether B is one step ahead.
 
-**Predicting B is a separate test.** We crop out B, leaving A and the light visible. A new predictor must infer B from the frozen encoder's output alone.
+We hide B and train a **new probe** for each frozen encoder. Each probe predicts B using only its encoder's output.
 
 {% include indicator-light.html method="rule" %}
-
-The first encoder reports only A, leaving two equally likely values of B.
 
 ## Two mappings, the same SIGReg score
 {: #what-regularization-leaves-open}

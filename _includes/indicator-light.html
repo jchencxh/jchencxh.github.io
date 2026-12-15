@@ -13,7 +13,7 @@
 {% when "rule" %}
   {% assign offset = 1 %}
   {% assign roles = "crop" | split: "," %}
-  {% assign task = "Compare an encoder that ignores the light with one that uses the rule to infer how the dials are related." %}
+  {% assign task = "Each frozen encoder sees the same crop. A new probe predicts B from each encoder's output. Accuracy is measured across test panels." %}
 {% endcase %}
 <figure id="{{ include.method }}-panel" class="dial-task" aria-label="{{ task }}">
   {% for role in roles %}
@@ -87,6 +87,8 @@
       </svg>
       {% if include.method == "setup" %}
         <div>A = {{ dial_a }}, B = {{ dial_b }} · <strong>{{ colour | capitalize }}</strong></div>
+      {% elsif include.method == "rule" %}
+        <div>Hidden dial B = {{ dial_b }}</div>
       {% elsif include.method == "lejepa" %}
         {% if role == "first" %}
           <div>B points right <span aria-hidden="true">→</span></div>
@@ -118,17 +120,28 @@
   {% elsif include.method == "rule" %}
     <div class="dial-split" aria-hidden="true"></div>
     <div class="dial-branch">
-      <strong>Ignores the light</strong>
-      <div class="dial-representation"><strong>A = {{ dial_a }}</strong></div>
-      <div class="dial-output"><strong>B = {{ dial_a }} or {{ dial_a | plus: 1 | modulo: positions }}</strong>50% at best</div>
+      <strong>Encoder 1 output</strong>
+      <div class="dial-representation"><strong>A = {{ dial_a }} only</strong></div>
+      <div class="dial-output">
+        Probe 1 guesses
+        <strong>B = {{ dial_a }} or B = {{ dial_a | plus: 1 | modulo: positions }}</strong>
+        50% chance each
+      </div>
     </div>
     <div class="dial-branch">
-      <strong>Uses the rule</strong>
+      <strong>Encoder 2 output</strong>
       <div class="dial-representation">
         <strong>A = {{ dial_a }}</strong>
         {% if dial_a == dial_b %}B matches A{% else %}B is one step ahead{% endif %}
       </div>
-      <div class="dial-output"><strong>B = {{ dial_b }}</strong>100% correct</div>
+      <div class="dial-output">
+        Probe 2 infers
+        <strong>B = {{ dial_b }}</strong>
+        with certainty
+      </div>
     </div>
+    <div class="dial-accuracy">Best probe accuracy across all test panels</div>
+    <strong>50%</strong>
+    <strong>100%</strong>
   {% endif %}
 </figure>
