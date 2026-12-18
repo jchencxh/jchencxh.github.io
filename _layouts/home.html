@@ -1,0 +1,17 @@
+---
+layout: default
+---
+
+{% assign author = site.author %}
+<main id="main" itemscope itemtype="https://schema.org/Person">
+  <div class="home__portrait">
+    <img src="{{ page.author_portrait | relative_url }}" alt="{{ author.name | escape }}"
+         width="1280" height="1920" itemprop="image" fetchpriority="high" />
+  </div>
+  <header class="home__profile">
+    <h1 itemprop="name">{{ author.name }}</h1>
+    <div class="home__contact">
+      {% if author.twitter %}<a href="https://twitter.com/{{ author.twitter }}" itemprop="sameAs"><i class="fab fa-x-twitter" aria-hidden="true"></i> @{{ author.twitter }}</a>{% endif %}
+    </div>
+  </header>
+</main>
